@@ -12,6 +12,7 @@ export type {
 	Achievement,
 	AchievementCatalog,
 	AchievementCatalogItem,
+	BadgeArt,
 	AchievementMetric,
 	AchievementProgress,
 	AchievementRecord,

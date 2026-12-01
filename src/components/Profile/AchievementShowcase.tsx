@@ -1,7 +1,7 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useHydrated } from '@utils/useHydrated';
-import type { Achievement, AchievementCatalogItem, AchievementProgress } from '@types';
-import { achievementArt } from '@utils/achievementArt';
+import type { Achievement, AchievementCatalogItem, AchievementProgress, BadgeArt } from '@types';
+import { achievementArtSources } from '@utils/achievementArt';
 import EmptyStateArt from '@components/EmptyStateArt';
 
 interface AchievementShowcaseProps {
@@ -172,9 +172,12 @@ export default function AchievementShowcase({
 function AchievementIcon({
 	code,
 	icon,
+	art: served,
 	muted = false,
-}: Readonly<{ code: string | null; icon: string; muted?: boolean }>) {
-	const art = achievementArt(code);
+}: Readonly<{ code: string | null; icon: string; art?: BadgeArt | null; muted?: boolean }>) {
+	// A source that fails to load gives way to the next one, and at last to the emoji.
+	const [failed, setFailed] = useState(0);
+	const art = achievementArtSources(code, served)[failed] ?? null;
 	return (
 		<div
 			aria-hidden="true"
@@ -183,7 +186,17 @@ function AchievementIcon({
 			}`}
 		>
 			{art ? (
-				<img src={art.src} srcSet={art.srcSet} alt="" width={48} height={48} loading="lazy" decoding="async" className="w-12 h-12" />
+				<img
+					src={art.src}
+					srcSet={art.srcSet}
+					alt=""
+					width={48}
+					height={48}
+					loading="lazy"
+					decoding="async"
+					className="w-12 h-12"
+					onError={() => setFailed((count) => count + 1)}
+				/>
 			) : (
 				icon
 			)}
@@ -206,7 +219,7 @@ function LatestAchievement({ achievement }: Readonly<{ achievement: Achievement 
 	const unlockedDate = useUnlockedDate(achievement.unlockedAt);
 	return (
 		<div className="flex items-center gap-4 min-w-0 sm:pl-6 sm:border-l border-t sm:border-t-0 pt-4 sm:pt-0 border-warning/20">
-			<AchievementIcon code={achievement.code} icon={achievement.icon} />
+			<AchievementIcon code={achievement.code} icon={achievement.icon} art={achievement.art} />
 			<div className="min-w-0">
 				<span className="text-xs uppercase tracking-wide text-warning/80">Latest unlock</span>
 				<h3 className="font-bold leading-tight truncate">{achievement.name}</h3>
@@ -225,7 +238,7 @@ function AchievementCard({ achievement }: Readonly<{ achievement: Achievement }>
 		<div className="group relative overflow-hidden rounded-2xl bg-base-200/80 border border-base-300 hover:border-warning/30 transition-all duration-300 hover:shadow-lg hover:shadow-warning/5">
 			<div className="relative p-5">
 				<div className="flex items-start gap-4 mb-4">
-					<AchievementIcon code={achievement.code} icon={achievement.icon} />
+					<AchievementIcon code={achievement.code} icon={achievement.icon} art={achievement.art} />
 					<div className="flex-1 min-w-0">
 						<h3 className="font-bold text-base leading-tight wrap-break-word">{achievement.name}</h3>
 						<p className="text-sm text-base-content/60 line-clamp-2">{achievement.description}</p>
@@ -263,7 +276,7 @@ function LockedAchievementCard({ achievement }: Readonly<{ achievement: LockedAc
 	return (
 		<div className="rounded-2xl bg-base-300/30 border border-base-300/60 p-5">
 			<div className="flex items-start gap-4">
-				<AchievementIcon code={achievement.code} icon={achievement.icon} muted />
+				<AchievementIcon code={achievement.code} icon={achievement.icon} art={achievement.art} muted />
 				<div className="flex-1 min-w-0">
 					<h3 className="font-semibold text-sm leading-tight text-base-content/70">{achievement.name}</h3>
 					<p className="text-xs text-base-content/50 line-clamp-2">{achievement.description}</p>
