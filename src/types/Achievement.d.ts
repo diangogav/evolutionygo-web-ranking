@@ -1,3 +1,6 @@
+/** Badge artwork as the API serves it: the same image at 128 px and 256 px. */
+export type BadgeArt = { src: string; src2x: string };
+
 export type Achievement = {
 	awardId?: string;
 	id: number;
@@ -9,6 +12,7 @@ export type Achievement = {
 	description: string;
 	earnedPoints: number;
 	season?: number;
+	art?: BadgeArt | null;
 };
 
 export type AchievementMetric = 'rankedWins' | 'rankedMatches' | 'currentStreak' | 'ladderFirstWin';
@@ -26,6 +30,7 @@ export type AchievementCatalogItem = {
 	name: string;
 	description: string;
 	earnedPoints: number;
+	art?: BadgeArt | null;
 	requirement: AchievementRequirement | null;
 };
 

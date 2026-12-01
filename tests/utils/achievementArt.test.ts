@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { achievementArt } from '@utils/achievementArt';
+import { achievementArt, achievementArtSources } from '@utils/achievementArt';
 
 describe('achievementArt', () => {
 	it('finds the art of a catalog code', () => {
@@ -39,5 +39,27 @@ describe('achievement art files', () => {
 				expect(existsSync(`public${file}`), file).toBe(true);
 			}
 		}
+	});
+});
+
+describe('achievementArtSources', () => {
+	const served = { src: 'https://cdn.test/achievements/first_win-v2/128.webp', src2x: 'https://cdn.test/achievements/first_win-v2/256.webp' };
+
+	it('tries the badge the API serves before the local copy', () => {
+		expect(achievementArtSources('first_win', served)).toEqual([
+			{ src: served.src, srcSet: `${served.src} 1x, ${served.src2x} 2x` },
+			{ src: '/achievements/first_win-64.webp', srcSet: '/achievements/first_win-64.webp 1x, /achievements/first_win-128.webp 2x' },
+		]);
+	});
+
+	it('uses the served badge alone for a code without a local copy, and for a trophy without a code', () => {
+		expect(achievementArtSources('LIGHTNING_FIRST', served).map((source) => source.src)).toEqual([served.src]);
+		expect(achievementArtSources(null, served).map((source) => source.src)).toEqual([served.src]);
+	});
+
+	it('keeps the local copy when the API serves none, and nothing when there is neither', () => {
+		expect(achievementArtSources('first_win', null).map((source) => source.src)).toEqual(['/achievements/first_win-64.webp']);
+		expect(achievementArtSources('first_win')).toHaveLength(1);
+		expect(achievementArtSources('LIGHTNING_FIRST', null)).toEqual([]);
 	});
 });
